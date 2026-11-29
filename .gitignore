@@ -16,3 +16,4 @@ out/
 .demo/
 coverage/
 next-env.d.ts
+*.egg-info/
