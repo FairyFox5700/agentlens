@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     pricing: dict[str, dict[str, float]] = Field(default_factory=dict)
     max_ingest_spans: int = 5000
     agentflow_base_url: str | None = None
+    celery_eager: bool = False  # run Celery tasks in-process (tests / Redis-less rehearsal of the production code path)
+    metrics_endpoint_enabled: bool = True
 
     @property
     def broker(self) -> str:

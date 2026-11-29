@@ -21,10 +21,6 @@ class CaseIn(BaseModel):
     tags: list[str] = Field(default_factory=list)
 
 
-class CaseOut(CaseIn):
-    pass
-
-
 class DatasetCreate(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     description: str = ""
@@ -56,31 +52,80 @@ class DuplicateBody(BaseModel):
     description: str | None = None
 
 
-class DatasetOut(BaseModel):
-    id: str
-    name: str
-    description: str
-    application_type: str
-    source: str
-    latest_version: int
-    case_count: int
-    created_at: datetime
+class AppVersionSpec(BaseModel):
+    label: str = Field(min_length=1, max_length=100)
+    adapter: str
+    model: str = ""
+    prompt_version: str = ""
+    params: dict[str, Any] = Field(default_factory=dict)
 
 
-class VersionOut(BaseModel):
-    id: str
+class ApplicationCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    application_type: ApplicationType
+    description: str = ""
+    version: AppVersionSpec | None = None
+    source: Source = "live"
+
+
+class AppSpec(BaseModel):
+    adapter: str
+    label: str = ""
+    model: str = ""
+    prompt_version: str = ""
+    params: dict[str, Any] = Field(default_factory=dict)
+
+
+class EvalSpec(BaseModel):
+    metrics: list[str] | None = None
+    gate: list[str] | None = None
+    params: dict[str, Any] = Field(default_factory=dict)
+
+
+class RunConfig(BaseModel):
+    workers: int = Field(default=1, ge=1, le=32)
+    timeout_ms: int = Field(default=30000, ge=1)
+    max_retries: int = Field(default=1, ge=0, le=5)
+    batch_size: int = Field(default=10, ge=1, le=200)
+
+
+class ExperimentCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
     dataset_id: str
-    version: int
-    parent_version: int | None
-    content_hash: str
-    case_count: int
-    note: str
-    created_at: datetime
-    deduplicated: bool = False
+    dataset_version: int | None = Field(default=None, ge=1)
+    application: AppSpec | None = None
+    application_version_id: str | None = None
+    evaluation: EvalSpec | None = None
+    evaluator_id: str | None = None
+    run_config: RunConfig = Field(default_factory=lambda: RunConfig())
+    regression_policy: dict[str, Any] | None = None
+    baseline_experiment_id: str | None = None
+    seed: int = 0
+    source: Source = "live"
 
 
-class Page(BaseModel):
-    items: list[Any]
-    total: int
-    limit: int
-    offset: int
+class EvaluatorCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    description: str = ""
+    application_type: ApplicationType
+    metrics: list[str] = Field(min_length=1)
+    gate: list[str] = Field(default_factory=list)
+    params: dict[str, Any] = Field(default_factory=dict)
+
+
+class AlertRuleCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    metric: Literal["trace_error_rate", "trace_p95_latency_ms", "tokens_per_trace", "tool_failure_rate",
+                    "experiment_pass_rate", "experiment_hallucination_rate", "experiment_workflow_completion",
+                    "regression_count"]
+    operator: Literal[">", "<", ">=", "<="]
+    threshold: float
+    window_minutes: int = Field(default=60 * 24, ge=1)
+    min_samples: int = Field(default=1, ge=1)
+    severity: Literal["low", "medium", "high", "critical"] = "medium"
+    cooldown_minutes: int = Field(default=30, ge=0)
+    webhook_url: str | None = Field(default=None, pattern=r"^https?://")
+
+
+class EvaluateAlertsBody(BaseModel):
+    now: datetime | None = None

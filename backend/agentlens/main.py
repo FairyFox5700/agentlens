@@ -47,7 +47,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             c.execute(text("SELECT 1"))
         return {"status": "ok", "database": "ok", "execution_mode": settings.execution_mode}
 
-    from agentlens.api import datasets
+    from agentlens.api import (
+        alerts,
+        applications,
+        dashboard,
+        datasets,
+        demo,
+        evaluators,
+        experiments,
+        regressions,
+        traces,
+    )
 
-    app.include_router(datasets.router)
+    for module in (datasets, applications, experiments, evaluators, regressions, traces, dashboard, alerts, demo):
+        app.include_router(module.router)
     return app

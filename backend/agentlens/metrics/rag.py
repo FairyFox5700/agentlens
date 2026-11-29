@@ -26,7 +26,7 @@ def numbers_in(s: str) -> set[str]:
     return {m.replace(",", "") for m in _NUM.findall(s)}
 
 
-_ABSTAIN = re.compile(r"(not enough information|insufficient information|cannot answer|can't answer|do not know|don't know|no information)", re.I)
+_ABSTAIN = re.compile(r"\b(not enough information|insufficient information|cannot answer|can't answer|do not know|don't know|no information)\b", re.I)
 
 
 def is_abstention(claim: str) -> bool:
@@ -66,7 +66,7 @@ def check_claim(claim: str, docs: list[Any]) -> dict[str, Any]:
                                   "reason": f"claim numbers {sorted(cnums)} not in document numbers {sorted(dnums)}"})
         elif neg_conflict:
             contradicting.append({"doc_id": d.id, "snippet": _snippet(d.text), "reason": "negation mismatch"})
-        elif overlap >= 0.7:
+        elif overlap >= 0.7 and (not cnums or cnums <= dnums):
             supporting.append({"doc_id": d.id, "snippet": _snippet(d.text), "overlap": round(overlap, 3)})
     if supporting:
         status, conf = "supported", round(min(1.0, max(s["overlap"] for s in supporting)), 3)

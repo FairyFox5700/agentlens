@@ -56,5 +56,6 @@ def require_principal(request: Request, session: Session = Depends(get_session))
 
 
 def audit(session: Session, p: Principal, action: str, entity_type: str, entity_id: str, **details: object) -> None:
+    session.flush()  # ensure ids of just-added entities are assigned
     session.add(AuditEvent(org_id=p.org_id, api_key_id=p.api_key_id, action=action, entity_type=entity_type,
                            entity_id=entity_id, details=dict(details)))

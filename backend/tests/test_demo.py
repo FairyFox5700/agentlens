@@ -24,8 +24,14 @@ def test_demo_status_reports_source(client, hdr):
     assert s["seeded"] is True and s["datasets"] == 3
 
 
-def test_full_demo_flow_through_public_api(client, hdr):
+def test_demo_rag_regression_detected(client, hdr):
     out = run_demo(client, hdr, app_type="rag", wait_seconds=30)
+    assert out["comparison"]["verdict"] == "regression" and out["failing_trace"]["trace_id"]
+    assert out["comparison"]["flips"]["pass_to_fail"] > 0
+
+
+def test_full_demo_flow_through_public_api(client, hdr):
+    out = run_demo(client, hdr, app_type="agent", wait_seconds=30)
     assert out["baseline"]["status"] == "completed" and out["candidate"]["status"] == "completed"
     assert out["comparison"]["verdict"] == "regression"
     assert out["regression_report_id"]

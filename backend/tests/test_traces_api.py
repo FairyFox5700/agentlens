@@ -146,7 +146,7 @@ def test_trace_tenant_isolation(client, org_a, org_b):
 
 def test_spans_endpoint_and_filters(client, hdr):
     for i in range(12):
-        tid = f"{i:032x}"
+        tid = f"{i + 1:032x}"
         status = 2 if i % 4 == 0 else 1
         sp = [otlp_span(tid, ROOT, f"run-{i}", i * 1000, 100 + i * 50, None, status,
                         {"agentlens.application_id": "app-a" if i < 8 else "app-b", "gen_ai.agent.name": "qual" if i % 2 == 0 else "router",
@@ -160,12 +160,12 @@ def test_spans_endpoint_and_filters(client, hdr):
     assert g("agent=router")["total"] == 6
     assert g("operation=chat")["total"] == 12  # child spans carry chat
     assert g("min_duration_ms=500")["total"] == len([i for i in range(12) if 100 + i * 50 >= 500])
-    assert g(f"trace_id={5:032x}")["total"] == 1 and g("trace_id=" + "f" * 32)["total"] == 0
+    assert g(f"trace_id={6:032x}")["total"] == 1 and g("trace_id=" + "f" * 32)["total"] == 0
     assert g("since=2025-10-09T08:53:00Z")["total"] == 12 and g("since=2099-01-01T00:00:00Z")["total"] == 0
     pages = [g(f"limit=5&offset={o}")["items"] for o in (0, 5, 10)]
     ids = [t["trace_id"] for p in pages for t in p]
     assert len(ids) == 12 == len(set(ids))
-    spans = client.get(f"/api/traces/{0:032x}/spans", headers=hdr).json()
+    spans = client.get(f"/api/traces/{1:032x}/spans", headers=hdr).json()
     assert spans["total"] == 2 and spans["items"][0]["span_id"] == ROOT
     assert client.get("/api/traces?limit=0", headers=hdr).status_code == 422
 
