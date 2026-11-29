@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+pydantic
+pydantic-settings
+sqlalchemy
+psycopg[binary]
+celery
+redis
+httpx
+
+[dev]
+pytest
+pytest-cov
+ruff
+mypy
