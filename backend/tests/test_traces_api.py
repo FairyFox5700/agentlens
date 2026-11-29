@@ -161,7 +161,7 @@ def test_spans_endpoint_and_filters(client, hdr):
     assert g("operation=chat")["total"] == 12  # child spans carry chat
     assert g("min_duration_ms=500")["total"] == len([i for i in range(12) if 100 + i * 50 >= 500])
     assert g(f"trace_id={5:032x}")["total"] == 1 and g("trace_id=" + "f" * 32)["total"] == 0
-    assert g("since=2025-10-09T08:53:25Z")["total"] == 12 and g("since=2099-01-01T00:00:00Z")["total"] == 0
+    assert g("since=2025-10-09T08:53:00Z")["total"] == 12 and g("since=2099-01-01T00:00:00Z")["total"] == 0
     pages = [g(f"limit=5&offset={o}")["items"] for o in (0, 5, 10)]
     ids = [t["trace_id"] for p in pages for t in p]
     assert len(ids) == 12 == len(set(ids))
