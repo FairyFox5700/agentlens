@@ -38,3 +38,27 @@ The backend labels ingested traces `live`, so this hand-made trace will appear a
 ## Without Docker
 
 See "Quick start (local development)" in the [README](../README.md): SQLite + in-process execution, no Redis.
+
+
+## Verified run
+
+Executed against a real `uvicorn` process (SQLite file DB, `AGENTLENS_EXECUTION_MODE=inline`, no Docker/Redis) with
+`python -m agentlens.demo --base-url http://127.0.0.1:8000 --api-key <key> --type agent|rag`, which uses only the public HTTP API:
+`POST /api/demo/seed` → baseline experiment (accuracy 1.0) → degraded candidate (accuracy 0.4, `baseline_experiment_id` set) →
+`GET /comparison` → `GET /api/regressions` → `GET /api/traces/{id}` → `GET /api/dashboard/summary`. Before seeding the dashboard
+returned `data_source: empty`, zero counts and `null` averages.
+
+| | agent workflows | RAG |
+| --- | --- | --- |
+| dataset id | `53fabb5f-f8ff-46fe-83f3-251aaa47f39d` (v1, 40 cases) | `e4604d28-3341-43a5-8579-8278930c05de` (v1, 40 cases) |
+| baseline experiment | `bce91b68-1305-41b1-9787-5ae106b06b01` | `12564053-485b-4829-bec2-61fe274a3398` |
+| degraded candidate | `283b64f3-ee9a-4bc5-b1de-d80d01013f7a` | `9f8737d6-5a62-47d0-95df-f0d7b174ed1c` |
+| regression report | `032137ba-9dfb-49ce-80c3-8251944b53b2` | `39a5f291-2d42-494e-a0b6-8792b2610853` |
+| verdict / severity | `regression` / `critical` | `regression` / `critical` |
+| pass_rate baseline → candidate | 1.0 → 0.5 | 1.0 → 0.425 |
+| hallucination rate | n/a (agent metrics) | 0.0 → 0.475 |
+| pass→fail flips | 20 of 40 | 23 of 40 |
+| failing trace | `0a4472c661faefd2e5a9d1153a3a2475` (9 spans) | `7f5c21e2959c577a3dd12508a9d91a65` (3 spans) |
+| root cause | tool `crm_lookup` (UpstreamError), agent `lead-agent` | evaluation-gate failure on span `eval rag_001` (no tool error: the RAG answer was wrong, not a crash) |
+
+Dashboard after both runs: `data_source=seeded_demo`, 4 experiments, 160 traces (46 error), `regression_count=2`, `avg_quality_score=0.73125`, `hallucination_rate=0.2375`, `llm_requests=240`. All figures are derived from persisted rows and labelled `seeded_demo`. Mock scores demonstrate the platform, they are not model benchmarks.

@@ -1,0 +1,24 @@
+sequenceDiagram
+  autonumber
+  participant U as UI / client
+  participant A as API
+  participant Q as Redis (Celery)
+  participant W as Worker
+  participant DB as PostgreSQL
+  U->>A: POST /api/experiments (dataset, application, baseline?)
+  A->>DB: pin dataset version, freeze app config (status=created)
+  U->>A: POST /api/experiments/{id}/run
+  A->>Q: enqueue run (503 queue_unavailable if broker down)
+  A-->>U: 202 status=queued
+  Q->>W: deliver task (acks_late, prefetch=1)
+  W->>DB: claim experiment (duplicate delivery is a no-op)
+  loop each batch of cases
+    W->>W: invoke adapter, retry/timeout policy
+    W->>W: evaluate deterministic metrics
+    W->>DB: store EvaluationResult + correlated trace
+    W->>DB: check cancel_requested
+  end
+  W->>DB: aggregate metrics, results_digest, status=completed
+  W->>DB: baseline set? build RegressionReport
+  U->>A: GET /api/experiments/{id} (poll)
+  A-->>U: metrics, progress, source label

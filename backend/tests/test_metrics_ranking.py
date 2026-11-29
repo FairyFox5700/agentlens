@@ -4,6 +4,7 @@ import math
 import pytest
 
 from agentlens.domain import AppResult, RetrievedDoc, TestCaseData
+from agentlens.metrics.base import EvalContext
 from agentlens.metrics.ranking import (
     HitRateAtK,
     MeanReciprocalRank,
@@ -15,7 +16,6 @@ from agentlens.metrics.ranking import (
     recall_at_k,
     reciprocal_rank,
 )
-from agentlens.metrics.base import EvalContext
 
 RETRIEVED = ["d1", "d2", "d3", "d4", "d5"]
 RELEVANT = ["d2", "d5"]

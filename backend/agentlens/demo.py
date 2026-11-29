@@ -58,10 +58,11 @@ def run_demo(client: Any, headers: dict[str, str], app_type: str = "agent", wait
     pick = None
     for a in affected:
         t = _check(client.get(f"/api/traces/{a['candidate_trace_id']}", headers=headers))
-        if t["root_cause"]:
-            pick = t
+        if t["root_cause"] and t["root_cause"].get("tool_name"):
+            pick = t  # a real failing tool call, attributable to an agent
             break
-        pick = pick or t
+        if t["root_cause"] and pick is None:
+            pick = t  # fallback: evaluation-gate failure on the workflow root span
     if pick is None and fails["items"]:
         pick = _check(client.get(f"/api/traces/{fails['items'][0]['trace_id']}", headers=headers))
     lookup = _check(client.get(f"/api/traces?trace_id={pick['trace_id']}", headers=headers))["items"][0] if pick else None

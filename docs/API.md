@@ -8,8 +8,8 @@ Base URL `http://localhost:8000`. OpenAPI/Swagger: `/docs`. All `/api/**` and `/
 
 ## Contract status
 
-* **Implemented on the backend branch when this was written:** `/healthz`, `/readyz`, auth, datasets (all routes below).
-* **Defined by backend contract tests but not yet implemented:** experiments, applications, evaluators, metrics, regressions, traces, ingest, dashboard, alerts. The frontend follows `backend/tests/*`. Anything marked *(assumed)* is not pinned by a test.
+* **Implemented and covered by `backend/tests/` (230+ tests):** every route in this document, plus `POST /api/demo/seed` and `GET /api/demo/status` (seeded-demo helpers; all data they create is labelled `seeded_demo`).
+* Not implemented: PUT/PATCH/DELETE on dataset versions or cases (immutable by design), OTLP gRPC/protobuf ingest (JSON only; the Collector config converts), Prometheus `/metrics` on the backend.
 
 ## Ops
 `GET /healthz` · `GET /readyz` (DB check, returns `execution_mode`)
@@ -33,7 +33,7 @@ Base URL `http://localhost:8000`. OpenAPI/Swagger: `/docs`. All `/api/**` and `/
 | Method | Path | Notes |
 | --- | --- | --- |
 | POST | `/api/experiments` | see [Evaluation guide](EVALUATION_GUIDE.md); 201 `status: created` |
-| GET | `/api/experiments` | `?status` *(assumed filter)* |
+| GET | `/api/experiments` | `?status&application_type&dataset_id&limit&offset` |
 | GET | `/api/experiments/{id}` | includes `metrics[]`, `partial`, `regression_report_id` |
 | POST | `/api/experiments/{id}/run` | 202; 409 if already run; 503 if broker down |
 | POST | `/api/experiments/{id}/cancel` | |

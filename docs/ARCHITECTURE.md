@@ -122,9 +122,21 @@ frontend/src/
 
 ## Status and known gaps
 
-* **Backend is still being built in parallel.** At the time this frontend was written the backend branch implemented health, auth/tenancy and datasets; experiments, regressions, traces, dashboard, alerts, seed data, Celery wiring and the privacy module are defined by the contract tests in `backend/tests/` only. The frontend types in `frontend/src/lib/types.ts` and the views follow those tests. **The UI has therefore been verified against mocked HTTP responses and the contract, not against a running full backend.** Re-run `docs/DEMO.md` end-to-end once the backend slices land.
-* Fields/filters not evidenced by a contract test are marked *assumed* in [API.md](API.md#contract-status).
-* The Docker images, `docker compose up` and the collector/Prometheus configs could not be executed in the authoring environment (Docker daemon unavailable). `docker compose config` validates; image builds are exercised in CI.
-* The worker command targets `agentlens.worker.celery_app`, which `backend/tests/test_celery_config.py` requires but which did not exist yet.
-* The backend has no Prometheus `/metrics` endpoint; Prometheus currently scrapes only collector-derived span metrics.
-* Backend packaging: seed JSONL files must be shipped as package data for the Docker image to run the seed loader (check `backend/pyproject.toml` once `agentlens.seed` lands).
+Verified (real output, this repository):
+
+* Backend: pytest suite (metrics, datasets, immutability triggers, auth/tenancy, experiments, regression, traces, privacy, dashboard, alerts, AgentFlow adapter, Celery wiring, seed, demo), ruff and mypy clean.
+* Frontend: `tsc --noEmit`, ESLint, Vitest and `next build` pass. The production build was served (`next start`) against a live backend and the same-origin proxy returned live dashboard data. **Not done:** an interactive browser pass (the automation browser used here blocks localhost), so visual layout/responsiveness is only covered by component tests.
+* End-to-end demo over HTTP (SQLite, in-process execution): seed → baseline → degraded candidate → regression → failing-trace lookup, see [DEMO](DEMO.md#verified-run).
+
+Not verified / not built (do not rely on these):
+
+* **Docker Compose, the Postgres path and real Celery+Redis were not executed** (Docker daemon unavailable in the authoring environment). `docker compose config` validates. The Celery task and queue settings are tested with `task_always_eager` and with an unreachable broker (HTTP 503 `queue_unavailable`), not against a live Redis. The model layer is portable SQLAlchemy 2 with PostgreSQL triggers for immutability, but only SQLite was run.
+* **No migrations:** schema is created with `create_all()` at start-up. Alembic is future work.
+* **AgentFlow:** no AgentFlow API/spec was available. `AgentFlowAdapter` + `map_agentflow_run` implement an *assumed* contract (`POST {base}/runs`, see [OBSERVABILITY](OBSERVABILITY.md)) and are tested only against an in-repo stub.
+* **No LLM judge, embeddings or OpenAI/Azure adapters.** All metrics are deterministic; `lexical_cosine` is token-overlap, not semantic similarity. Hallucination detection is lexical/numeric claim-vs-evidence matching, not a factuality oracle. Judge calibration, pairwise comparison and human review are not built.
+* Alerts are evaluated when `POST /api/alerts/evaluate` is called (no scheduler); notifications are in-app events plus an optional webhook. There is no notification-centre UI beyond the Alerts page, and no audit-event API (events are written to `audit_events` only).
+* Statistics: a paired z-test (normal approximation) on per-case differences, gated by `min_samples`. No bootstrap or exact tests.
+* No Prometheus `/metrics` endpoint on the backend; self-telemetry export from the API/worker is not implemented. Only the Collector pipeline config exists.
+* Experiment traces are synthesised from adapter steps with deterministic ids (simulated timings), not captured by an OpenTelemetry SDK; external traces arrive via OTLP/JSON ingest. API keys are stored hashed but there is no key-management UI/endpoint, user table or RBAC (tenant = organization + API key).
+* Retention is a function (`purge_expired`) not wired to a scheduler.
+* UI scope vs the brief: Dashboard, Datasets (+versions/cases), Experiments, Comparison, Traces (waterfall/tree), Regressions, Alerts are present. There is no Applications page, no dataset editing/import form, no React Flow topology and no human-review controls.

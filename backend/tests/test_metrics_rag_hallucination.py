@@ -1,6 +1,12 @@
 """Slice 1: groundedness, hallucination claim checks, citations."""
 from agentlens.domain import AppResult, RetrievedDoc, TestCaseData
-from agentlens.metrics.rag import ContextPrecision, ContextRecall, Groundedness, Hallucination, CitationAccuracy
+from agentlens.metrics.rag import (
+    CitationAccuracy,
+    ContextPrecision,
+    ContextRecall,
+    Groundedness,
+    Hallucination,
+)
 
 CTX = [
     RetrievedDoc(id="d1", text="The Eiffel Tower is 330 metres tall and located in Paris."),
