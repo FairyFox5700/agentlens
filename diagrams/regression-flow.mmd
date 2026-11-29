@@ -1,0 +1,17 @@
+flowchart TD
+  A["Candidate completes with baseline"] --> B{"Same dataset version,<br/>same type, both completed?"}
+  B -- no --> X["409 dataset_mismatch / experiment_not_completed"]
+  B -- yes --> C["Per metric: delta vs baseline<br/>(absolute for quality, relative for latency/tokens)"]
+  C --> D{"n >= min_samples?"}
+  D -- no --> E["status = insufficient_data<br/>no p-value, significant=false"]
+  D -- yes --> F["Paired z-test on per-case scores<br/>p-value + 95% CI"]
+  F --> G{"Threshold exceeded?"}
+  E --> H
+  G -- "worse by >= threshold" --> R["regressed"]
+  G -- "better by >= threshold" --> I["improved"]
+  G -- otherwise --> N["unchanged"]
+  R --> H["Aggregate verdict:<br/>regression / improvement / no_change / inconclusive"]
+  I --> H
+  N --> H
+  H --> J["Flips: pass-to-fail, fail-to-pass, unchanged<br/>affected cases with trace ids"]
+  J --> K["Persist RegressionReport<br/>(listed in Regression center)"]

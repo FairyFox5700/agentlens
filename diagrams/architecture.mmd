@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph Clients
+    UI["Next.js UI<br/>(browser)"]
+    APPS["Instrumented apps<br/>(OTel GenAI SDK)"]
+    CLI["curl / scripts"]
+  end
+  subgraph Frontend["frontend container"]
+    PROXY["/api/agentlens/* proxy<br/>adds X-API-Key server-side"]
+  end
+  subgraph Core["AgentLens core"]
+    API["backend (FastAPI)<br/>auth, tenancy, ingest, queries"]
+    WORKER["worker (Celery)<br/>experiment executor"]
+  end
+  PG[("PostgreSQL<br/>datasets, experiments,<br/>traces, spans, alerts")]
+  REDIS[("Redis<br/>Celery broker/results")]
+  OTEL["otel-collector"]
+  PROM["Prometheus"]
+
+  UI --> PROXY --> API
+  CLI --> API
+  APPS -- OTLP 4317/4318 --> OTEL
+  OTEL -- "OTLP/JSON POST /v1/traces" --> API
+  OTEL -- "spanmetrics :8889" --> PROM
+  API --> PG
+  API -- enqueue --> REDIS
+  REDIS --> WORKER
+  WORKER --> PG

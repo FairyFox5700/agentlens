@@ -1,0 +1,18 @@
+flowchart TB
+  subgraph compose["docker compose"]
+    postgres["postgres:17.12"]
+    redis["redis:7.4.12"]
+    backend["backend :8000"]
+    worker["worker (celery)"]
+    frontend["frontend :3000"]
+    otel["otel-collector :4317/:4318"]
+    prom["prometheus :9090"]
+  end
+  frontend -- "AGENTLENS_API_URL" --> backend
+  backend --> postgres
+  backend --> redis
+  worker --> postgres
+  worker --> redis
+  otel -- "OTLP/JSON" --> backend
+  prom -- scrape --> otel
+  backend -. "depends_on: healthy" .-> postgres

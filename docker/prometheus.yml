@@ -1,0 +1,25 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Span-derived request/error/duration metrics produced by the collector's spanmetrics connector.
+  - job_name: otel-collector-spanmetrics
+    static_configs:
+      - targets: ["otel-collector:8889"]
+
+  # The collector's own health metrics (received/exported/dropped spans).
+  - job_name: otel-collector-internal
+    static_configs:
+      - targets: ["otel-collector:8888"]
+
+  # The AgentLens backend does not expose a /metrics endpoint yet (not part of the backend contract tests).
+  # When it does, add:
+  # - job_name: agentlens-backend
+  #   metrics_path: /metrics
+  #   static_configs:
+  #     - targets: ["backend:8000"]

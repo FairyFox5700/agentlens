@@ -1,0 +1,11 @@
+flowchart LR
+  APP["Application / agent<br/>OTel GenAI semantic conventions"] -- "OTLP gRPC/HTTP" --> COL["otel-collector<br/>memory_limiter, batch"]
+  COL -- "OTLP/JSON + X-API-Key" --> ING["POST /v1/traces"]
+  ING --> RED["Privacy filter<br/>drop content, redact PII/secrets"]
+  RED --> STORE[("traces + spans")]
+  STORE --> TAPI["GET /api/traces, /api/traces/{id}"]
+  TAPI --> WF["UI waterfall, tree, root cause"]
+  STORE --> ALR["Alert evaluation<br/>trace_error_rate"]
+  STORE --> DASH["GET /api/dashboard/summary"]
+  COL -- "spanmetrics" --> PROM["Prometheus :9090"]
+  RUN["Experiment executor"] -- "synthetic traces,<br/>source=seeded_demo|live" --> STORE
