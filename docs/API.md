@@ -54,7 +54,7 @@ Base URL `http://localhost:8000`. OpenAPI/Swagger: `/docs`. All `/api/**` and `/
 | GET | `/api/traces/{trace_id}/spans` | |
 
 ## Dashboard and alerts
-`GET /api/dashboard/summary?window_days&since` – fields consumed by the UI: `data_source` (`empty|live|seeded_demo|mixed`), `experiments{total,by_status}`, `datasets`, `applications`, `avg_quality_score`, `hallucination_rate`, `traces{total,p95_ms,error_rate}`, `llm_requests`, `regression_count`, `active_alerts`, `estimated_cost_usd`, `recent_experiments`, `recent_regressions`, `source_breakdown{live,seeded_demo}`. Empty database ⇒ zeros/`null`, never fabricated numbers.
+`GET /api/dashboard/summary?window_days&since` – fields consumed by the UI: `data_source` (`empty|live|seeded_demo|mixed`), `experiments{total,by_status}`, `datasets`, `applications`, `avg_quality_score`, `hallucination_rate`, `traces{total,p95_ms,error_rate,source_breakdown{live,seeded_demo}}`, `llm_requests`, `regression_count`, `active_alerts`, `estimated_cost_usd`, `recent_experiments`, `recent_regressions`, `source_breakdown{live,seeded_demo}`. The top-level breakdown covers experiments plus traces; the nested breakdown covers traces only. Empty database ⇒ zeros/`null`, never fabricated numbers.
 
 `POST/GET /api/alerts/rules`, `POST /api/alerts/evaluate` (`{now?}`), `GET /api/alerts?status=active|resolved`, `POST /api/alerts/{id}/resolve`.
 

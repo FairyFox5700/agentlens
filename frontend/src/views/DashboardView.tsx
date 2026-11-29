@@ -56,7 +56,7 @@ export function DashboardBody({ s }: { s: DashboardSummary }) {
         <StatCard label="Datasets" value={formatNumber(s.datasets)} hint={`${s.applications} application${s.applications === 1 ? "" : "s"}`} />
         <StatCard label="Avg quality (pass rate)" value={formatPercent(s.avg_quality_score)} hint="mean pass_rate across experiments" />
         <StatCard label="Hallucination rate" value={formatPercent(s.hallucination_rate)} hint="RAG experiments only" tone={s.hallucination_rate && s.hallucination_rate > 0.05 ? "bad" : "default"} />
-        <StatCard label="Traces" value={formatNumber(s.traces.total)} hint={`${s.source_breakdown.live} live · ${s.source_breakdown.seeded_demo} seeded`} />
+        <StatCard label="Traces" value={formatNumber(s.traces.total)} hint={`${s.traces.source_breakdown.live} live · ${s.traces.source_breakdown.seeded_demo} seeded`} />
         <StatCard label="p95 trace latency" value={formatMs(s.traces.p95_ms)} />
         <StatCard label="Trace error rate" value={formatPercent(s.traces.error_rate)} tone={s.traces.error_rate && s.traces.error_rate > 0.1 ? "bad" : "default"} />
         <StatCard label="LLM requests" value={formatNumber(s.llm_requests)} />

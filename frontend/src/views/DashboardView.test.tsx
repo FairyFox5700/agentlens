@@ -31,11 +31,11 @@ describe("DashboardView", () => {
           applications: 1,
           avg_quality_score: 0.8125,
           hallucination_rate: 0.1,
-          traces: { total: 121, p95_ms: 1800, error_rate: 0.25 },
+          traces: { total: 121, p95_ms: 1800, error_rate: 0.25, source_breakdown: { live: 0, seeded_demo: 121 } },
           llm_requests: 777,
           regression_count: 1,
           active_alerts: 2,
-          source_breakdown: { live: 0, seeded_demo: 121 },
+          source_breakdown: { live: 0, seeded_demo: 124 },
           recent_experiments: [experiment({ name: "my-seeded-run" })],
         }),
     });
@@ -44,6 +44,8 @@ describe("DashboardView", () => {
     expect(screen.getByText("777")).toBeInTheDocument();
     expect(screen.getByText("1.80 s")).toBeInTheDocument();
     expect(screen.getByText("25.0%")).toBeInTheDocument();
+    expect(screen.getByText("0 live · 121 seeded")).toBeInTheDocument();
+    expect(screen.queryByText("0 live · 124 seeded")).not.toBeInTheDocument();
     expect(screen.getByTestId("source-banner")).toHaveTextContent(/seeded demo/i);
     expect(screen.getByText("my-seeded-run")).toBeInTheDocument();
     // cost is null in the payload -> never rendered as $0

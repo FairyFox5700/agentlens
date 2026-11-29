@@ -74,6 +74,9 @@ def summary(s: Session, org_id: str, window_days: int | None, since: datetime | 
     breakdown = {"live": 0, "seeded_demo": 0}
     for row in list(exps) + list(traces):
         breakdown[row.source] = breakdown.get(row.source, 0) + 1
+    trace_breakdown = {"live": 0, "seeded_demo": 0}
+    for trace in traces:
+        trace_breakdown[trace.source] = trace_breakdown.get(trace.source, 0) + 1
     total_rows = breakdown["live"] + breakdown["seeded_demo"]
     if total_rows == 0:
         data_source = "empty"
@@ -92,7 +95,8 @@ def summary(s: Session, org_id: str, window_days: int | None, since: datetime | 
         "avg_quality_score": _avg(quality), "hallucination_rate": _avg(halluc),
         "active_alerts": active_alerts, "llm_requests": int(sum(calls)) + ingest_llm,
         "estimated_cost_usd": sum(cost) if cost else None,
-        "traces": {"total": len(traces), "error_count": errs, "error_rate": (errs / len(traces)) if traces else None,
+        "traces": {"total": len(traces), "source_breakdown": trace_breakdown,
+                   "error_count": errs, "error_rate": (errs / len(traces)) if traces else None,
                    "p50_ms": _pct(lat, 50), "p95_ms": _pct(lat, 95), "p99_ms": _pct(lat, 99),
                    "total_tokens": sum(t.input_tokens + t.output_tokens for t in traces)},
         "regression_count": sum(1 for r in regs if r.verdict == "regression"),

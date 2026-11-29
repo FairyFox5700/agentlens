@@ -26,6 +26,7 @@ def test_empty_database_shows_zeros_not_fake_numbers(client, hdr):
     assert s["llm_requests"] == 0 and s["regression_count"] == 0 and s["active_alerts"] == 0
     assert s["estimated_cost_usd"] is None and s["recent_experiments"] == [] and s["recent_regressions"] == []
     assert s["source_breakdown"] == {"live": 0, "seeded_demo": 0}
+    assert s["traces"]["source_breakdown"] == {"live": 0, "seeded_demo": 0}
 
 
 def test_summary_matches_independent_sql(app, client, hdr):
@@ -43,6 +44,10 @@ def test_summary_matches_independent_sql(app, client, hdr):
         assert s["experiments"]["by_status"] == {"completed": 3}
         assert s["datasets"] == q("select count(*) from datasets") == 2
         assert s["traces"]["total"] == q("select count(*) from traces") == 40 * 3 + 1
+        assert s["traces"]["source_breakdown"] == {
+            "live": q("select count(*) from traces where source='live'"),
+            "seeded_demo": q("select count(*) from traces where source='seeded_demo'"),
+        }
         err = q("select count(*) from traces where status='error'")
         assert s["traces"]["error_rate"] == pytest.approx(err / s["traces"]["total"])
         pr = [q("select value from experiment_metrics where experiment_id=:e and name='pass_rate'", e=x["id"]) for x in (b, c, l)]

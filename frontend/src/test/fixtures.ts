@@ -30,7 +30,7 @@ export const emptySummary: DashboardSummary = {
   applications: 0,
   avg_quality_score: null,
   hallucination_rate: null,
-  traces: { total: 0, p95_ms: null, error_rate: null },
+  traces: { total: 0, p95_ms: null, error_rate: null, source_breakdown: { live: 0, seeded_demo: 0 } },
   llm_requests: 0,
   regression_count: 0,
   active_alerts: 0,

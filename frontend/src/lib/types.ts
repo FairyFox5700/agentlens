@@ -250,7 +250,12 @@ export interface DashboardSummary {
   applications: number;
   avg_quality_score: number | null;
   hallucination_rate: number | null;
-  traces: { total: number; p95_ms: number | null; error_rate: number | null };
+  traces: {
+    total: number;
+    p95_ms: number | null;
+    error_rate: number | null;
+    source_breakdown: { live: number; seeded_demo: number };
+  };
   llm_requests: number;
   regression_count: number;
   active_alerts: number;
