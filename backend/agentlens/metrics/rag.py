@@ -26,8 +26,16 @@ def numbers_in(s: str) -> set[str]:
     return {m.replace(",", "") for m in _NUM.findall(s)}
 
 
+_ABSTAIN = re.compile(r"(not enough information|insufficient information|cannot answer|can't answer|do not know|don't know|no information)", re.I)
+
+
+def is_abstention(claim: str) -> bool:
+    return bool(_ABSTAIN.search(claim))
+
+
 def split_claims(answer: str) -> list[str]:
-    return [c.strip() for c in _SENT.split(answer.strip()) if c.strip()]
+    """Sentence-level claims; explicit abstentions ('not enough information') are not factual claims."""
+    return [c.strip() for c in _SENT.split(answer.strip()) if c.strip() and not is_abstention(c)]
 
 
 def _snippet(text: str, n: int = 160) -> str:
@@ -60,12 +68,12 @@ def check_claim(claim: str, docs: list[Any]) -> dict[str, Any]:
             contradicting.append({"doc_id": d.id, "snippet": _snippet(d.text), "reason": "negation mismatch"})
         elif overlap >= 0.7:
             supporting.append({"doc_id": d.id, "snippet": _snippet(d.text), "overlap": round(overlap, 3)})
-    if contradicting:
-        status, conf = "contradicted", 0.8
-        expl = contradicting[0]["reason"]
-    elif supporting:
+    if supporting:
         status, conf = "supported", round(min(1.0, max(s["overlap"] for s in supporting)), 3)
         expl = "claim tokens and numbers are covered by retrieved evidence"
+    elif contradicting:
+        status, conf = "contradicted", 0.8
+        expl = contradicting[0]["reason"]
     else:
         status, conf = "unsupported", round(max(0.5, 1.0 - best), 3)
         expl = f"no retrieved document covers the claim (best token overlap {best:.2f})"
