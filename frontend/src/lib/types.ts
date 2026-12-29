@@ -54,6 +54,26 @@ export interface TestCase {
   tags: string[];
 }
 
+export interface ApplicationVersion {
+  id: string;
+  label: string;
+  adapter: string;
+  model: string;
+  prompt_version: string;
+  params: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface Application {
+  id: string;
+  name: string;
+  application_type: ApplicationType;
+  description: string;
+  source: DataSource;
+  created_at: string;
+  versions: ApplicationVersion[];
+}
+
 // ---------------------------------------------------------------- experiments
 export type ExperimentStatus = "created" | "queued" | "running" | "completed" | "failed" | "cancelled";
 
@@ -156,7 +176,7 @@ export interface RegressionReport {
   recommended_investigation: string[] | string;
   policy: Record<string, unknown>;
   sample_sizes: { baseline: number; candidate: number };
-  config_diff: Record<string, Record<string, [unknown, unknown]>>;
+  config_diff: Record<string, Record<string, [unknown, unknown]> | [unknown, unknown] | null>;
 }
 
 export interface RegressionSummary {

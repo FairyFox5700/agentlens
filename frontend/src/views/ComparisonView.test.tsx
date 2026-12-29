@@ -27,6 +27,21 @@ describe("ComparisonView", () => {
     expect(screen.getByText("params.accuracy")).toBeInTheDocument();
   });
 
+  it("renders reports with null seed and eval_config fields", async () => {
+    const nullableConfigReport = {
+      ...report,
+      config_diff: {
+        app_config: { "params.accuracy": [1, 0.5] },
+        eval_config: {},
+        seed: null,
+      },
+    };
+    mockFetch(base({ [`/experiments/${id}/comparison`]: () => jsonResponse(nullableConfigReport) }));
+    render(<ComparisonView id={id} />);
+    expect(await screen.findByTestId("verdict")).toHaveTextContent(/regression/);
+    expect(screen.getByText("params.accuracy")).toBeInTheDocument();
+  });
+
   it("explains a missing baseline rather than showing an error", async () => {
     mockFetch(base({ [`/experiments/${id}/comparison`]: () => errorResponse(400, "no_baseline", "no baseline") }));
     render(<ComparisonView id={id} />);

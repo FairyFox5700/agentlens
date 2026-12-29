@@ -54,7 +54,14 @@ export function ComparisonView({ id }: { id: string }) {
 
 export function ReportBody({ r }: { r: RegressionReport }) {
   const asList = (v: string[] | string) => (Array.isArray(v) ? v : v ? [v] : []);
-  const configRows = Object.entries(r.config_diff ?? {}).flatMap(([section, diffs]) => Object.entries(diffs).map(([k, [a, b]]) => ({ section, k, a, b })));
+  const configRows = Object.entries(r.config_diff ?? {}).flatMap(([section, diffs]) => {
+    if (Array.isArray(diffs) && diffs.length === 2) return [{ section, k: "seed", a: diffs[0], b: diffs[1] }];
+    if (!diffs || typeof diffs !== "object") return [];
+    return Object.entries(diffs).flatMap(([k, diff]) => {
+      if (!Array.isArray(diff) || diff.length !== 2) return [];
+      return [{ section, k, a: diff[0], b: diff[1] }];
+    });
+  });
   return (
     <div className="space-y-6">
       <div className="card p-4" data-testid="verdict">
