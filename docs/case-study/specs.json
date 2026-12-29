@@ -1,0 +1,105 @@
+[
+  {
+    "key": "agentlens-production",
+    "title": "AgentLens Production Deployment",
+    "subtitle": "Azure Container Apps production baseline",
+    "desc": "Source images are built in ACR and deployed to separate API, frontend, worker, and scheduler apps backed by PostgreSQL and Managed Redis.",
+    "size": { "w": 1320, "h": 620 },
+    "nodes": [
+      { "key": "developer", "x": 80, "y": 300, "icon": "github", "title": "GitHub", "sub": "source + CI", "label": "below" },
+      { "key": "acr", "x": 300, "y": 300, "icon": "az_acr", "title": "Container Registry", "sub": "API + frontend images", "label": "below" },
+      { "key": "frontend", "x": 520, "y": 150, "icon": "az_appservice", "title": "Frontend", "sub": "Next.js", "label": "below" },
+      { "key": "api", "x": 520, "y": 330, "icon": "az_containerapps", "title": "API", "sub": "FastAPI", "label": "below" },
+      { "key": "beat", "x": 520, "y": 510, "icon": "az_containerapps", "title": "Scheduler", "sub": "Celery Beat", "label": "below" },
+      { "key": "worker", "x": 760, "y": 330, "icon": "az_containerapps", "title": "Worker", "sub": "Celery experiments", "label": "below" },
+      { "key": "postgres", "x": 980, "y": 150, "icon": "az_sql", "title": "PostgreSQL", "sub": "datasets + results", "label": "below" },
+      { "key": "redis", "x": 980, "y": 330, "icon": "az_redis", "title": "Managed Redis", "sub": "broker + results", "label": "below" },
+      { "key": "logs", "x": 980, "y": 510, "icon": "az_loganalytics", "title": "Log Analytics", "sub": "logs + diagnostics", "label": "below" },
+      { "key": "keyvault", "x": 1220, "y": 330, "icon": "az_keyvault", "title": "Key Vault", "sub": "API keys + secrets", "label": "below" }
+    ],
+    "groups": [
+      { "label": "Azure Sweden Central", "dashed": false, "nodes": ["frontend", "api", "beat", "worker", "postgres", "redis", "logs", "keyvault"], "pad": 42 },
+      { "label": "Azure Container Apps", "dashed": true, "nodes": ["frontend", "api", "beat", "worker"], "pad": 28 }
+    ],
+    "edges": [
+      { "s": "developer", "d": "acr", "kind": "req", "label": "build image", "n": "1", "ss": "r", "ds": "l", "via": null },
+      { "s": "acr", "d": "frontend", "kind": "req", "label": "deploy UI", "n": "2", "ss": "tr", "ds": "l", "via": [[400,150]] },
+      { "s": "acr", "d": "api", "kind": "req", "label": "deploy API", "n": "3", "ss": "r", "ds": "l", "via": null },
+      { "s": "acr", "d": "worker", "kind": "req", "label": "deploy worker", "n": "4", "ss": "br", "ds": "l", "via": [[400,430],[620,430]] },
+      { "s": "frontend", "d": "api", "kind": "req", "label": "HTTPS /api", "n": "5", "ss": "b", "ds": "t", "via": null },
+      { "s": "api", "d": "postgres", "kind": "req", "label": "read + migrate", "n": "6", "ss": "tr", "ds": "l", "via": [[760,150]] },
+      { "s": "api", "d": "redis", "kind": "req", "label": "enqueue", "n": "7", "ss": "r", "ds": "l", "via": null },
+      { "s": "beat", "d": "redis", "kind": "req", "label": "scheduled alerts", "n": "8", "ss": "tr", "ds": "bl", "via": [[760,510]] },
+      { "s": "redis", "d": "worker", "kind": "req", "label": "deliver task", "n": "9", "ss": "l", "ds": "r", "via": null },
+      { "s": "worker", "d": "postgres", "kind": "req", "label": "persist results", "n": "10", "ss": "tr", "ds": "bl", "via": [[880,150]] },
+      { "s": "keyvault", "d": "api", "kind": "id", "label": "secrets", "n": null, "ss": "l", "ds": "r", "via": null },
+      { "s": "api", "d": "logs", "kind": "sup", "label": "diagnostics", "n": null, "ss": "br", "ds": "l", "via": [[760,510]] }
+    ],
+    "notes": "Production baseline deployed to Sweden Central: API, frontend, Celery worker, Celery Beat, PostgreSQL, Azure Managed Redis, ACR, Key Vault, and Log Analytics."
+  },
+  {
+    "key": "agentlens-evaluation",
+    "title": "AgentLens Evaluation Pipeline",
+    "subtitle": "Immutable data to deterministic results",
+    "desc": "A pinned dataset version and frozen application configuration flow through a Celery experiment, deterministic metrics, and persisted trace-linked results.",
+    "size": { "w": 1320, "h": 620 },
+    "nodes": [
+      { "key": "dataset", "x": 80, "y": 300, "icon": "az_sql", "title": "Dataset", "sub": "v1 · 40 cases", "label": "below" },
+      { "key": "app", "x": 300, "y": 300, "icon": "client", "title": "Application", "sub": "adapter + accuracy", "label": "below" },
+      { "key": "experiment", "x": 520, "y": 300, "icon": "python", "title": "Experiment", "sub": "pinned version", "label": "below" },
+      { "key": "queue", "x": 740, "y": 300, "icon": "az_redis", "title": "Celery Queue", "sub": "managed Redis", "label": "below" },
+      { "key": "worker", "x": 960, "y": 300, "icon": "az_containerapps", "title": "Worker", "sub": "invoke + retry", "label": "below" },
+      { "key": "metrics", "x": 1180, "y": 150, "icon": "az_monitor", "title": "Metrics", "sub": "quality + evidence", "label": "below" },
+      { "key": "trace", "x": 1180, "y": 300, "icon": "az_appinsights", "title": "Trace", "sub": "spans + linkage", "label": "below" },
+      { "key": "report", "x": 1180, "y": 500, "icon": "az_loganalytics", "title": "Regression Report", "sub": "baseline vs candidate", "label": "below" }
+    ],
+    "groups": [
+      { "label": "Evaluation runtime", "dashed": false, "nodes": ["experiment", "queue", "worker"], "pad": 38 },
+      { "label": "Persisted evidence", "dashed": true, "nodes": ["metrics", "trace", "report"], "pad": 32 }
+    ],
+    "edges": [
+      { "s": "dataset", "d": "experiment", "kind": "req", "label": "pin version", "n": "1", "ss": "r", "ds": "l", "via": null },
+      { "s": "app", "d": "experiment", "kind": "req", "label": "freeze config", "n": "2", "ss": "r", "ds": "l", "via": null },
+      { "s": "experiment", "d": "queue", "kind": "req", "label": "enqueue run", "n": "3", "ss": "r", "ds": "l", "via": null },
+      { "s": "queue", "d": "worker", "kind": "req", "label": "deliver cases", "n": "4", "ss": "r", "ds": "l", "via": null },
+      { "s": "worker", "d": "metrics", "kind": "req", "label": "score cases", "n": "5", "ss": "tr", "ds": "l", "via": [[1060,150]] },
+      { "s": "worker", "d": "trace", "kind": "req", "label": "store spans", "n": "6", "ss": "r", "ds": "l", "via": null },
+      { "s": "metrics", "d": "report", "kind": "req", "label": "compare baseline", "n": "7", "ss": "b", "ds": "t", "via": null },
+      { "s": "trace", "d": "report", "kind": "sup", "label": "link evidence", "n": null, "ss": "b", "ds": "t", "via": null }
+    ],
+    "notes": "The platform freezes the tested configuration, executes each case, and stores trace-linked metrics instead of showing dashboard-only estimates."
+  },
+  {
+    "key": "agentlens-case-results",
+    "title": "AgentLens LinkedIn Case Study",
+    "subtitle": "6 experiments · 240 synthetic cases · 3 application types",
+    "desc": "A healthy baseline and degraded candidate were run for LLM, RAG, and agent workflows. Every result was persisted and compared against the baseline.",
+    "size": { "w": 1480, "h": 620 },
+    "nodes": [
+      { "key": "llm", "x": 180, "y": 300, "icon": "az_openai", "title": "LLM", "sub": "40 cases", "label": "below" },
+      { "key": "rag", "x": 180, "y": 470, "icon": "az_cognitive", "title": "RAG", "sub": "40 cases", "label": "below" },
+      { "key": "agent", "x": 180, "y": 130, "icon": "az_logicapps", "title": "Agent", "sub": "40 cases", "label": "below" },
+      { "key": "baseline", "x": 500, "y": 300, "icon": "az_monitor", "title": "Baseline", "sub": "accuracy 1.0", "label": "below" },
+      { "key": "candidate", "x": 780, "y": 300, "icon": "az_monitor", "title": "Candidate", "sub": "accuracy 0.4", "label": "below" },
+      { "key": "compare", "x": 1060, "y": 300, "icon": "az_loganalytics", "title": "Regression", "sub": "paired comparison", "label": "below" },
+      { "key": "llmresult", "x": 1240, "y": 130, "icon": "az_defender", "title": "22 flips", "sub": "LLM · critical", "label": "below" },
+      { "key": "ragresult", "x": 1240, "y": 300, "icon": "az_defender", "title": "23 flips", "sub": "RAG · critical", "label": "below" },
+      { "key": "agentresult", "x": 1240, "y": 470, "icon": "az_defender", "title": "20 flips", "sub": "Agent · critical", "label": "below" }
+    ],
+    "groups": [
+      { "label": "Synthetic case corpus", "dashed": true, "nodes": ["llm", "rag", "agent"], "pad": 32 },
+      { "label": "Compared outcomes", "dashed": false, "nodes": ["baseline", "candidate", "compare", "llmresult", "ragresult", "agentresult"], "pad": 42 }
+    ],
+    "edges": [
+      { "s": "llm", "d": "baseline", "kind": "req", "label": "run", "n": null, "ss": "r", "ds": "l", "via": null },
+      { "s": "rag", "d": "baseline", "kind": "req", "label": "run", "n": null, "ss": "tr", "ds": "l", "via": [[320,470],[320,330]] },
+      { "s": "agent", "d": "baseline", "kind": "req", "label": "run", "n": null, "ss": "br", "ds": "l", "via": [[320,130],[320,270]] },
+      { "s": "baseline", "d": "candidate", "kind": "req", "label": "degrade config", "n": "1", "ss": "r", "ds": "l", "via": null },
+      { "s": "candidate", "d": "compare", "kind": "req", "label": "compare", "n": "2", "ss": "r", "ds": "l", "via": null },
+      { "s": "compare", "d": "llmresult", "kind": "req", "label": "critical", "n": null, "ss": "tr", "ds": "l", "via": [[1140,130]] },
+      { "s": "compare", "d": "ragresult", "kind": "req", "label": "critical", "n": null, "ss": "r", "ds": "l", "via": null },
+      { "s": "compare", "d": "agentresult", "kind": "req", "label": "critical", "n": null, "ss": "br", "ds": "l", "via": [[1140,470]] }
+    ],
+    "notes": "Measured pass-to-fail flips: LLM 22/40, RAG 23/40, agent 20/40. These are synthetic mock-application results used to validate the platform, not model benchmarks."
+  }
+]
