@@ -39,6 +39,10 @@ A verified synthetic demo run created:
 
 These figures validate AgentLens' regression and observability workflow. They are synthetic mock-application results, not model benchmarks.
 
+## UI screenshot tour
+
+[Browse 11 captured UI screens](screenshots/README.md), from the dashboard and immutable dataset versions to experiment details, regression comparisons, traces, and alert rules. The gallery distinguishes seeded synthetic demo data from live telemetry.
+
 ## Editable sources
 
 - `specs.json` — declarative diagram source
